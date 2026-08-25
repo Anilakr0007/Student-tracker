@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — Transcript{% endblock %}
+{% block content %}
+<p class="mono text-uppercase small" style="color:var(--accent); letter-spacing:.1em;">Course</p>
+<h1 class="display-heading">{{ course.title }}</h1>
+<p class="text-muted">by {{ course.instructor }}</p>
+<p class="my-3">{{ course.description }}</p>
+
+{% if enrollment %}
+  <div class="mb-4">
+    <div class="d-flex justify-content-between small text-muted mb-1">
+      <span>Your progress</span>
+      <span class="tabular">{{ enrollment.completion_pct }}%</span>
+    </div>
+    <div class="progress" style="height:8px;"><div class="progress-bar" style="width:{{ enrollment.completion_pct }}%"></div></div>
+  </div>
+  <a href="{% url 'enrollments:my_courses' %}" class="btn btn-primary mb-4">Go to My Courses</a>
+{% elif user.is_authenticated %}
+  <form method="post" action="{% url 'enrollments:enroll' course.slug %}" class="mb-4">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">Enroll</button>
+  </form>
+{% else %}
+  <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary mb-4">Log in to enroll</a>
+{% endif %}
+
+<h2 class="h5 mt-4 mb-3">Curriculum</h2>
+{% for section in sections %}
+  <h3 class="h6 mt-3">{{ section.title }}</h3>
+  <ul class="list-group mb-2">
+    {% for lesson in section.lessons.all %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ lesson.title }}</span>
+        <span class="badge text-bg-light text-uppercase">{{ lesson.get_content_type_display }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% empty %}
+  <p class="text-muted">Curriculum coming soon.</p>
+{% endfor %}
+{% endblock %}

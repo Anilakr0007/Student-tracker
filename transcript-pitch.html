@@ -1,0 +1,722 @@
+<title>Transcript</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Tokens ---------- */
+  :root{
+    --bg:#F3F5EF;
+    --bg-band:#E2E9D9;
+    --bg-card:#FBFCF7;
+    --text:#1C231A;
+    --text-soft:#55625A;
+    --rule:#C9D2C1;
+    --accent:#8C2F2A;
+    --accent-soft:rgba(140,47,42,0.09);
+    --brass:#A9822E;
+    --good:#3E7D4C;
+    --good-soft:rgba(62,125,76,0.12);
+    --warn:#C97A2E;
+    --warn-soft:rgba(201,122,46,0.13);
+    --neutral:#8B9086;
+    --neutral-soft:rgba(139,144,134,0.14);
+    --shadow: 0 1px 2px rgba(28,35,26,0.06), 0 8px 24px -12px rgba(28,35,26,0.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12160F;
+      --bg-band:#1A2016;
+      --bg-card:#1D241A;
+      --text:#E9ECE1;
+      --text-soft:#A8B29E;
+      --rule:#2E3728;
+      --accent:#D2685F;
+      --accent-soft:rgba(210,104,95,0.16);
+      --brass:#C9A550;
+      --good:#5FAE72;
+      --good-soft:rgba(95,174,114,0.16);
+      --warn:#E0A050;
+      --warn-soft:rgba(224,160,80,0.16);
+      --neutral:#7B8672;
+      --neutral-soft:rgba(123,134,114,0.18);
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12160F;
+    --bg-band:#1A2016;
+    --bg-card:#1D241A;
+    --text:#E9ECE1;
+    --text-soft:#A8B29E;
+    --rule:#2E3728;
+    --accent:#D2685F;
+    --accent-soft:rgba(210,104,95,0.16);
+    --brass:#C9A550;
+    --good:#5FAE72;
+    --good-soft:rgba(95,174,114,0.16);
+    --warn:#E0A050;
+    --warn-soft:rgba(224,160,80,0.16);
+    --neutral:#7B8672;
+    --neutral-soft:rgba(123,134,114,0.18);
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.55);
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size:1.0625rem;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--accent-soft); color:var(--text); }
+  a{ color:inherit; }
+  h1,h2,h3{
+    font-family:"Libre Caslon Display", Georgia, "Times New Roman", serif;
+    font-weight:400;
+    line-height:1.12;
+    margin:0;
+    text-wrap:balance;
+    color:var(--text);
+  }
+  .mono{ font-family:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .tabular{ font-variant-numeric:tabular-nums; }
+  .eyebrow{
+    font-family:"IBM Plex Mono", ui-monospace, monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    font-weight:500;
+  }
+  img,svg{ max-width:100%; display:block; }
+  .container{ max-width:1120px; margin:0 auto; padding:0 1.5rem; }
+  .col{ max-width:680px; }
+  .rule{ border:none; border-top:1px solid var(--rule); margin:0; }
+  section{ padding:5rem 0; }
+  section.band{ background:var(--bg-band); }
+  @media (max-width:640px){ section{ padding:3.25rem 0; } }
+
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+    border-radius:2px;
+  }
+
+  /* ---------- Header ---------- */
+  header.site{
+    position:sticky; top:0; z-index:40;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom:1px solid var(--rule);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1rem 1.5rem;
+    max-width:1120px; margin:0 auto;
+  }
+  .wordmark{
+    font-family:"Libre Caslon Display", serif;
+    font-size:1.3rem;
+    letter-spacing:0.01em;
+    display:flex; align-items:baseline; gap:.5rem;
+  }
+  .wordmark .mark{ color:var(--accent); font-family:"IBM Plex Mono",monospace; font-size:0.95rem; }
+  .navlinks{ display:flex; gap:1.75rem; list-style:none; margin:0; padding:0; font-size:0.92rem; }
+  .navlinks a{ text-decoration:none; color:var(--text-soft); transition:color .15s ease; }
+  .navlinks a:hover{ color:var(--text); }
+  @media (max-width:640px){ .navlinks{ display:none; } }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.25rem;
+    font-family:"IBM Plex Sans", sans-serif;
+    font-size:0.95rem; font-weight:500;
+    text-decoration:none;
+    border-radius:3px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .12s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn-primary{ background:var(--accent); color:#FBF7F1; }
+  .btn-primary:hover{ background:color-mix(in srgb, var(--accent) 88%, black); }
+  .btn-ghost{ border-color:var(--rule); color:var(--text); background:transparent; }
+  .btn-ghost:hover{ border-color:var(--text-soft); }
+
+  /* ---------- Hero ---------- */
+  .hero{ padding:4.5rem 0 3.5rem; }
+  .hero-grid{
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:3.5rem; align-items:center;
+  }
+  @media (max-width:900px){ .hero-grid{ grid-template-columns:1fr; gap:2.75rem; } }
+  .hero h1{ font-size:clamp(2.35rem, 1.7rem + 3vw, 4.1rem); margin:.9rem 0 1.15rem; }
+  .hero .lede{ font-size:1.15rem; color:var(--text-soft); max-width:52ch; margin-bottom:2rem; }
+  .hero-ctas{ display:flex; gap:.9rem; flex-wrap:wrap; margin-bottom:2rem; }
+  .capsule-row{ display:flex; flex-wrap:wrap; gap:.4rem 0; font-family:"IBM Plex Mono",monospace; font-size:0.78rem; color:var(--text-soft); }
+  .capsule-row span:not(.dot){ letter-spacing:.02em; }
+  .capsule-row .dot{ margin:0 .6rem; color:var(--rule); }
+
+  /* Exhibit / ledger card used for hero + preview */
+  .exhibit{
+    background:var(--bg-card);
+    border:1px solid var(--rule);
+    border-radius:4px;
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .exhibit-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:.85rem 1.1rem;
+    border-bottom:1px solid var(--rule);
+    font-family:"IBM Plex Mono",monospace;
+    font-size:0.72rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-soft);
+  }
+  .exhibit-head .lamp{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--good);
+    display:inline-block; margin-right:.5rem;
+    box-shadow:0 0 0 3px var(--good-soft);
+  }
+  .ledger{ padding:1rem 1.1rem 1.2rem; }
+  .ledger-row{
+    display:grid; grid-template-columns:auto 1fr; gap:0 .9rem;
+    padding:.42rem 0;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:0.82rem;
+    border-bottom:1px dashed var(--rule);
+  }
+  .ledger-row:last-child{ border-bottom:none; }
+  .ledger-row .t{ color:var(--text-soft); }
+  .ledger-row .evt{ color:var(--accent); font-weight:500; }
+  .ledger-row .detail{ color:var(--text); }
+  .ledger-row .detail .muted{ color:var(--text-soft); }
+
+  .js .reveal-ledger .ledger-row{ opacity:0; transform:translateY(4px); }
+  .js .reveal-ledger.in .ledger-row{
+    animation:rowIn .45s ease forwards;
+  }
+  @keyframes rowIn{ to{ opacity:1; transform:translateY(0); } }
+
+  .stamp-wrap{ display:flex; justify-content:center; padding:.4rem 0 1.1rem; }
+  .stamp{
+    width:104px; height:104px;
+    opacity:0; transform:scale(1.5) rotate(-18deg);
+  }
+  .js .stamp.in{ animation:stampIn .5s cubic-bezier(.2,1.4,.4,1) forwards; }
+  .no-js-fallback .stamp, body:not(.js) .stamp{ opacity:1; transform:scale(1) rotate(-9deg); }
+  @keyframes stampIn{ to{ opacity:1; transform:scale(1) rotate(-9deg); } }
+  .stamp circle.ring{ fill:none; stroke:var(--accent); }
+  .stamp text{ fill:var(--accent); font-family:"IBM Plex Mono",monospace; }
+  .stamp .check{ stroke:var(--accent); fill:none; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+
+  @media (prefers-reduced-motion: reduce){
+    .js .reveal-ledger .ledger-row, .js .stamp{ opacity:1 !important; transform:none !important; animation:none !important; }
+    .reveal{ opacity:1 !important; transform:none !important; }
+  }
+
+  /* ---------- Generic reveal for section content ---------- */
+  .js .reveal{ opacity:0; transform:translateY(10px); transition:opacity .5s ease, transform .5s ease; }
+  .js .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- Section heads ---------- */
+  .section-head{ margin-bottom:2.25rem; }
+  .section-head h2{ font-size:clamp(1.7rem, 1.35rem + 1.4vw, 2.5rem); margin-top:.6rem; }
+  .section-head .lede{ color:var(--text-soft); margin-top:.75rem; max-width:58ch; }
+
+  /* ---------- Problem ---------- */
+  .problem-layout{ display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:start; }
+  @media (max-width:820px){ .problem-layout{ grid-template-columns:1fr; gap:2rem; } }
+  .problem-layout p{ color:var(--text-soft); }
+  .fact-line{
+    display:flex; justify-content:space-between; gap:1rem;
+    padding:.6rem 0; border-bottom:1px solid var(--rule);
+    font-size:0.95rem;
+  }
+  .fact-line:first-child{ border-top:1px solid var(--rule); }
+  .fact-line .k{ color:var(--text-soft); }
+  .fact-line .v{ font-family:"IBM Plex Mono",monospace; color:var(--text); text-align:right; }
+
+  /* ---------- Pillars ---------- */
+  .pillars{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:4px; overflow:hidden; }
+  @media (max-width:820px){ .pillars{ grid-template-columns:1fr; } }
+  .pillar{ background:var(--bg-card); padding:1.9rem 1.7rem; }
+  .pillar .tag{ font-family:"IBM Plex Mono",monospace; font-size:.72rem; letter-spacing:.1em; color:var(--brass); text-transform:uppercase; }
+  .pillar h3{ margin:.6rem 0 .6rem; font-size:1.25rem; }
+  .pillar p{ color:var(--text-soft); margin:0; font-size:0.96rem; }
+
+  /* ---------- Dashboard preview ---------- */
+  .dash{ padding:0; }
+  .dash-top{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:1rem 1.2rem; border-bottom:1px solid var(--rule); flex-wrap:wrap; gap:.6rem;
+  }
+  .dash-top h3{ font-size:1.05rem; font-family:"IBM Plex Sans",sans-serif; font-weight:600; }
+  .dash-top .course{ color:var(--text-soft); font-size:0.85rem; }
+  .online-pill{
+    display:inline-flex; align-items:center; gap:.45rem;
+    font-family:"IBM Plex Mono",monospace; font-size:.78rem;
+    background:var(--good-soft); color:var(--good);
+    padding:.3rem .6rem; border-radius:20px;
+  }
+  .online-pill .dot{ width:6px; height:6px; border-radius:50%; background:var(--good); animation:pulse 2.2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce){ .online-pill .dot{ animation:none; } }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+
+  .table-scroll{ overflow-x:auto; }
+  table.roster{ width:100%; border-collapse:collapse; min-width:640px; font-size:0.88rem; }
+  table.roster th{
+    text-align:left; font-family:"IBM Plex Mono",monospace; font-weight:500;
+    font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-soft);
+    padding:.7rem 1.2rem; border-bottom:1px solid var(--rule);
+  }
+  table.roster td{ padding:.62rem 1.2rem; border-bottom:1px solid var(--rule); vertical-align:middle; }
+  table.roster tr:last-child td{ border-bottom:none; }
+  table.roster td.name{ font-weight:500; }
+  table.roster td.time{ font-family:"IBM Plex Mono",monospace; color:var(--text-soft); }
+
+  .status-pill{
+    display:inline-flex; align-items:center; gap:.4rem;
+    padding:.22rem .55rem; border-radius:20px;
+    font-size:.76rem; font-weight:500;
+  }
+  .status-pill.completed{ background:var(--good-soft); color:var(--good); }
+  .status-pill.active{ background:var(--good-soft); color:var(--good); }
+  .status-pill.risk{ background:var(--warn-soft); color:var(--warn); }
+  .status-pill.notstarted{ background:var(--neutral-soft); color:var(--neutral); }
+  .status-pill::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+  .progress-cell{ display:flex; align-items:center; gap:.6rem; min-width:130px; }
+  .progress-track{ flex:1; height:6px; border-radius:4px; background:var(--bg-band); overflow:hidden; }
+  .progress-fill{ height:100%; border-radius:4px; background:var(--accent); }
+  .progress-cell .pct{ font-family:"IBM Plex Mono",monospace; font-size:.78rem; color:var(--text-soft); width:2.6rem; text-align:right; }
+
+  .dash-bottom{ display:grid; grid-template-columns:1fr 1fr; gap:0; border-top:1px solid var(--rule); }
+  @media (max-width:640px){ .dash-bottom{ grid-template-columns:1fr; } }
+  .dash-bottom > div{ padding:1.1rem 1.2rem; }
+  .dash-bottom > div:first-child{ border-right:1px solid var(--rule); }
+  @media (max-width:640px){ .dash-bottom > div:first-child{ border-right:none; border-bottom:1px solid var(--rule); } }
+  .stat-label{ font-family:"IBM Plex Mono",monospace; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-soft); margin-bottom:.5rem; }
+  .stat-value{ font-family:"IBM Plex Mono",monospace; font-size:1.5rem; }
+  .stat-value .unit{ font-size:.9rem; color:var(--text-soft); }
+
+  /* ---------- How it works ---------- */
+  .steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:1.6rem; }
+  @media (max-width:900px){ .steps{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .steps{ grid-template-columns:1fr; } }
+  .step .idx{ font-family:"IBM Plex Mono",monospace; color:var(--accent); font-size:.85rem; }
+  .step h3{ font-size:1.15rem; margin:.5rem 0 .5rem; }
+  .step p{ color:var(--text-soft); font-size:.94rem; margin:0; }
+
+  /* ---------- Why now ---------- */
+  .why-list{ display:flex; flex-direction:column; }
+  .why-item{ display:grid; grid-template-columns:1.3rem 1fr; gap:.9rem; padding:1.1rem 0; border-top:1px solid var(--rule); }
+  .why-item:last-child{ border-bottom:1px solid var(--rule); }
+  .why-item .glyph{ color:var(--accent); font-family:"IBM Plex Mono",monospace; }
+  .why-item p{ margin:0; color:var(--text-soft); }
+  .why-item strong{ color:var(--text); font-weight:600; }
+
+  /* ---------- Roadmap ---------- */
+  .phases{ display:flex; flex-direction:column; gap:0; }
+  .phase{ display:grid; grid-template-columns:11rem 1fr; gap:2rem; padding:1.6rem 0; border-top:1px solid var(--rule); }
+  .phase:last-child{ border-bottom:1px solid var(--rule); }
+  @media (max-width:700px){ .phase{ grid-template-columns:1fr; gap:.6rem; } }
+  .phase-tag{ font-family:"IBM Plex Mono",monospace; font-size:.9rem; }
+  .phase-status{ display:inline-block; margin-top:.5rem; font-family:"IBM Plex Mono",monospace; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; padding:.2rem .5rem; border-radius:3px; }
+  .phase-status.build{ background:var(--accent-soft); color:var(--accent); }
+  .phase-status.planned{ background:var(--neutral-soft); color:var(--neutral); }
+  .phase h3{ font-size:1.2rem; margin-bottom:.5rem; }
+  .phase ul{ margin:.4rem 0 0; padding-left:1.1rem; color:var(--text-soft); font-size:.94rem; }
+  .phase li{ margin-bottom:.25rem; }
+
+  /* ---------- Contact / footer ---------- */
+  .contact-box{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:2rem; flex-wrap:wrap;
+    padding-top:1rem;
+  }
+  .contact-box .lede{ color:var(--text-soft); max-width:44ch; margin-top:.75rem; }
+  footer{ padding:2.5rem 0; border-top:1px solid var(--rule); }
+  .footer-row{ display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; font-size:.85rem; color:var(--text-soft); }
+  .footer-row .wordmark{ font-size:1.05rem; }
+</style>
+
+<body class="no-js-fallback">
+
+<header class="site">
+  <nav class="nav" aria-label="Primary">
+    <a href="#hero" class="wordmark" style="text-decoration:none;"><span class="mark">§</span>Transcript</a>
+    <ul class="navlinks">
+      <li><a href="#product">Product</a></li>
+      <li><a href="#preview">Preview</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">Learning activity record</p>
+        <h1>The system of record for how people actually learn.</h1>
+        <p class="lede">Course platforms show a progress bar. Transcript shows what's behind it — every login, every lesson, every quiz — turned into a completion record you can actually stand behind.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#preview">See it in action</a>
+          <a class="btn btn-ghost" href="#contact">Get in touch</a>
+        </div>
+        <div class="capsule-row">
+          <span>VIDEO · DOCUMENT · QUIZ CONTENT</span><span class="dot">·</span>
+          <span>LOGIN &amp; ACTIVITY LOGGING</span><span class="dot">·</span>
+          <span>AUTO-ISSUED CERTIFICATES</span>
+        </div>
+      </div>
+
+      <div class="exhibit" id="hero-exhibit">
+        <div class="exhibit-head"><span><span class="lamp"></span>live activity ledger</span><span>cohort-04</span></div>
+        <div class="ledger reveal-ledger" id="ledger">
+          <div class="ledger-row"><span class="t">09:14:02</span><span class="detail"><span class="evt">LOGIN</span> <span class="muted">— J. Alvarez, 172.x.x.44</span></span></div>
+          <div class="ledger-row"><span class="t">09:14:47</span><span class="detail"><span class="evt">LESSON_VIEW</span> <span class="muted">"Reading a Funnel Report" 00:00→04:12</span></span></div>
+          <div class="ledger-row"><span class="t">09:21:33</span><span class="detail"><span class="evt">VIDEO_HEARTBEAT</span> <span class="muted">"Reading a Funnel Report" 92% watched</span></span></div>
+          <div class="ledger-row"><span class="t">09:23:10</span><span class="detail"><span class="evt">QUIZ_SUBMIT</span> <span class="muted">"Funnel Basics" — 5/5 correct</span></span></div>
+          <div class="ledger-row"><span class="t">09:23:11</span><span class="detail"><span class="evt">COMPLETE</span> <span class="muted">Workplace Data Literacy — 100%</span></span></div>
+        </div>
+        <div class="stamp-wrap">
+          <svg class="stamp" id="stamp" viewBox="0 0 120 120" role="img" aria-label="Certificate verified stamp">
+            <circle class="ring" cx="60" cy="60" r="52" stroke-width="2"></circle>
+            <circle class="ring" cx="60" cy="60" r="44" stroke-width="1"></circle>
+            <path id="stampArc" d="M 60,16 A 44,44 0 1 1 59.9,16" fill="none"></path>
+            <text font-size="9.5" letter-spacing="2.5"><textPath href="#stampArc" startOffset="4%">VERIFIED · COMPLETE · VERIFIED ·</textPath></text>
+            <path class="check" d="M42 61 L54 73 L80 47"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= PROBLEM ================= -->
+  <section id="problem">
+    <div class="container problem-layout">
+      <div class="col reveal">
+        <p class="eyebrow">The problem</p>
+        <h2 class="section-head" style="margin-bottom:0;">A progress bar isn't proof.</h2>
+        <p style="margin-top:1.1rem;">Most course platforms have reported completion the same way for a decade: a percentage, self-reported, trivial to fake by scrubbing a video to the end. Anyone who has to answer for training — an L&amp;D lead, a compliance officer, a program director — needs to know a lesson was actually watched and a login actually happened. Right now, almost none of them can prove it.</p>
+      </div>
+      <div class="reveal">
+        <div class="fact-line"><span class="k">What most platforms log</span><span class="v mono">completion_pct</span></div>
+        <div class="fact-line"><span class="k">What Transcript logs</span><span class="v mono">login · logout · watch_pct · position · quiz_score</span></div>
+        <div class="fact-line"><span class="k">Who asks for the difference</span><span class="v mono">auditors, accreditors, buyers</span></div>
+        <div class="fact-line"><span class="k">What it costs to not have it</span><span class="v mono">a training record no one trusts</span></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= PRODUCT / PILLARS ================= -->
+  <section id="product" class="band">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">The product</p>
+        <h2>Three things a transcript actually needs.</h2>
+        <p class="lede">Content is table stakes. What makes the record trustworthy is what happens around it.</p>
+      </div>
+      <div class="pillars reveal">
+        <div class="pillar">
+          <span class="tag">Content</span>
+          <h3>Every format a course needs</h3>
+          <p>Video, documents, and quizzes, organized into sections and lessons, published the moment they're ready — no separate authoring tool required.</p>
+        </div>
+        <div class="pillar">
+          <span class="tag">Presence</span>
+          <h3>Login and activity, logged</h3>
+          <p>Every login, logout, and idle gap is captured automatically, because "enrolled in the course" and "showed up for it" are two different facts.</p>
+        </div>
+        <div class="pillar">
+          <span class="tag">Proof</span>
+          <h3>Completion computed, not claimed</h3>
+          <p>Watch time, scroll depth, and quiz score drive completion — not a checkbox. At 100%, a certificate is issued automatically.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PREVIEW / DASHBOARD ================= -->
+  <section id="preview">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Product preview</p>
+        <h2>What an administrator sees.</h2>
+        <p class="lede">One roster. Real status, not a spreadsheet someone has to chase down.</p>
+      </div>
+
+      <div class="exhibit dash reveal">
+        <div class="dash-top">
+          <div>
+            <h3>Workplace Data Literacy</h3>
+            <span class="course">Cohort 04 · 38 enrolled</span>
+          </div>
+          <span class="online-pill"><span class="dot"></span>12 online now</span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="roster">
+            <thead>
+              <tr><th>Student</th><th>Status</th><th>Completion</th><th>Last active</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="name">J. Alvarez</td>
+                <td><span class="status-pill completed">Completed</span></td>
+                <td><div class="progress-cell"><div class="progress-track"><div class="progress-fill" style="width:100%"></div></div><span class="pct tabular">100%</span></div></td>
+                <td class="time tabular">09:23 today</td>
+              </tr>
+              <tr>
+                <td class="name">R. Okafor</td>
+                <td><span class="status-pill active">Active</span></td>
+                <td><div class="progress-cell"><div class="progress-track"><div class="progress-fill" style="width:64%"></div></div><span class="pct tabular">64%</span></div></td>
+                <td class="time tabular">2 min ago</td>
+              </tr>
+              <tr>
+                <td class="name">M. Chen</td>
+                <td><span class="status-pill risk">At risk</span></td>
+                <td><div class="progress-cell"><div class="progress-track"><div class="progress-fill" style="width:22%"></div></div><span class="pct tabular">22%</span></div></td>
+                <td class="time tabular">11 days ago</td>
+              </tr>
+              <tr>
+                <td class="name">S. Patel</td>
+                <td><span class="status-pill active">Active</span></td>
+                <td><div class="progress-cell"><div class="progress-track"><div class="progress-fill" style="width:88%"></div></div><span class="pct tabular">88%</span></div></td>
+                <td class="time tabular">27 min ago</td>
+              </tr>
+              <tr>
+                <td class="name">T. Nguyen</td>
+                <td><span class="status-pill notstarted">Not started</span></td>
+                <td><div class="progress-cell"><div class="progress-track"><div class="progress-fill" style="width:0%"></div></div><span class="pct tabular">0%</span></div></td>
+                <td class="time tabular">never</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="dash-bottom">
+          <div>
+            <div class="stat-label">Daily active learners — last 14 days</div>
+            <svg viewBox="0 0 280 70" width="100%" height="70" role="img" aria-label="Daily active learners trending from 9 to 23 over 14 days">
+              <line x1="0" y1="17.5" x2="280" y2="17.5" stroke="var(--rule)" stroke-width="1"></line>
+              <line x1="0" y1="35" x2="280" y2="35" stroke="var(--rule)" stroke-width="1"></line>
+              <line x1="0" y1="52.5" x2="280" y2="52.5" stroke="var(--rule)" stroke-width="1"></line>
+              <polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                points="0,50 20,48 40,44 60,46 80,38 100,40 120,33 140,35 160,27 180,29 200,22 220,18 240,14 260,10 280,8"></polyline>
+              <circle cx="280" cy="8" r="3.5" fill="var(--accent)"></circle>
+              <text x="252" y="24" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--accent)">23</text>
+            </svg>
+          </div>
+          <div>
+            <div class="stat-label">Cohort completion rate</div>
+            <div class="stat-value tabular">61<span class="unit">%</span></div>
+            <div class="stat-label" style="margin-top:.6rem;">Avg. time to complete</div>
+            <div class="stat-value tabular" style="font-size:1.05rem;">6.2<span class="unit"> days</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section id="how" class="band">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2>Enroll to certificate, in four steps.</h2>
+      </div>
+      <div class="steps reveal">
+        <div class="step">
+          <span class="idx mono">01</span>
+          <h3>Enroll</h3>
+          <p>A student joins a course, individually or via bulk roster import.</p>
+        </div>
+        <div class="step">
+          <span class="idx mono">02</span>
+          <h3>Learn</h3>
+          <p>They watch, read, and answer quizzes. Every action is logged as it happens.</p>
+        </div>
+        <div class="step">
+          <span class="idx mono">03</span>
+          <h3>Track</h3>
+          <p>Completion updates in real time — visible to the student and to whoever's accountable for the cohort.</p>
+        </div>
+        <div class="step">
+          <span class="idx mono">04</span>
+          <h3>Certify</h3>
+          <p>At 100%, a certificate is generated and the record closes out automatically.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHY NOW ================= -->
+  <section id="why-now">
+    <div class="container col reveal">
+      <p class="eyebrow">Why now</p>
+      <h2 class="section-head" style="margin-bottom:0;">Training moved online. Verification didn't.</h2>
+      <div class="why-list" style="margin-top:2rem;">
+        <div class="why-item">
+          <span class="glyph">—</span>
+          <p><strong>Remote and hybrid work</strong> made self-paced platforms the default way companies train people — but most tooling still trusts a self-reported checkbox.</p>
+        </div>
+        <div class="why-item">
+          <span class="glyph">—</span>
+          <p><strong>Compliance and accreditation programs</strong> increasingly require an audit trail, not just a certificate PDF at the end.</p>
+        </div>
+        <div class="why-item">
+          <span class="glyph">—</span>
+          <p><strong>Universities and bootcamps</strong> running hybrid programs need the same attendance and engagement rigor online that a physical classroom gives them for free.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ================= ROADMAP ================= -->
+  <section id="roadmap" class="band">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Roadmap</p>
+        <h2>Where it stands.</h2>
+      </div>
+      <div class="phases reveal">
+        <div class="phase">
+          <div>
+            <div class="phase-tag mono">Phase 1 — Pilot</div>
+            <span class="phase-status build">In development</span>
+          </div>
+          <div>
+            <h3>Core platform</h3>
+            <ul>
+              <li>Course catalog: video, document, and quiz lessons</li>
+              <li>Login/logout and activity logging</li>
+              <li>Completion tracking and auto-issued certificates</li>
+              <li>Target: one pilot cohort, up to ~1,000 students</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div>
+            <div class="phase-tag mono">Phase 2 — Depth</div>
+            <span class="phase-status planned">Planned</span>
+          </div>
+          <div>
+            <h3>Operating at cohort scale</h3>
+            <ul>
+              <li>Scored quizzes and assignments with retakes</li>
+              <li>Notifications and reminders</li>
+              <li>Bulk enrollment and cohort management</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase">
+          <div>
+            <div class="phase-tag mono">Phase 3 — Scale</div>
+            <span class="phase-status planned">Planned</span>
+          </div>
+          <div>
+            <h3>Multi-organization</h3>
+            <ul>
+              <li>Multi-tenant support and SSO</li>
+              <li>Engagement analytics and drop-off reporting</li>
+              <li>Mobile app on the same API</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact">
+    <div class="container reveal">
+      <div class="contact-box">
+        <div>
+          <p class="eyebrow">Get in touch</p>
+          <h2 class="section-head" style="margin-bottom:0;">Let's put it in writing.</h2>
+          <p class="lede">Transcript is pre-launch and raising to build out the pilot. If you fund or advise learning, workforce, or compliance products, we'd like to talk.</p>
+        </div>
+        <a class="btn btn-primary" href="mailto:hello@transcript.example">hello@transcript.example</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <span class="wordmark"><span class="mark" style="color:var(--accent);">§</span>Transcript</span>
+    <span>The system of record for how people actually learn.</span>
+  </div>
+</footer>
+
+<script>
+  document.body.classList.add('js');
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Generic section reveal
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // Hero ledger + stamp sequence
+  var ledger = document.getElementById('ledger');
+  var stamp = document.getElementById('stamp');
+  var rows = ledger ? ledger.querySelectorAll('.ledger-row') : [];
+
+  function playLedger(){
+    if (reduceMotion) {
+      ledger && ledger.classList.add('in');
+      stamp && stamp.classList.add('in');
+      return;
+    }
+    rows.forEach(function(row, i){ row.style.animationDelay = (i * 0.35) + 's'; });
+    ledger && ledger.classList.add('in');
+    var total = rows.length * 0.35 + 0.5;
+    setTimeout(function(){ stamp && stamp.classList.add('in'); }, total * 1000);
+  }
+
+  if (ledger) {
+    if ('IntersectionObserver' in window) {
+      var hio = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting) { playLedger(); hio.disconnect(); }
+        });
+      }, { threshold: 0.4 });
+      hio.observe(ledger);
+    } else {
+      playLedger();
+    }
+  }
+</script>
+</body>

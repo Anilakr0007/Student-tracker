@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Transcript{% endblock %}
+{% block content %}
+<p class="mono text-uppercase small" style="color:var(--accent); letter-spacing:.1em;">Dashboard</p>
+<h1 class="display-heading mb-4">Activity &amp; completion</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="card p-3">
+      <div class="text-muted small mono text-uppercase">Online now</div>
+      <div class="h3 tabular mb-0">{{ online_count }}</div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card p-3">
+      <div class="text-muted small mono text-uppercase">Enrollments</div>
+      <div class="h3 tabular mb-0">{{ total_enrollments }}</div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card p-3">
+      <div class="text-muted small mono text-uppercase">Completion rate</div>
+      <div class="h3 tabular mb-0">{{ completion_rate }}%</div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">Roster</h2>
+<div class="table-responsive mb-5">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Course</th>
+        <th>Status</th>
+        <th>Completion</th>
+        <th>Enrolled</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in roster %}
+      <tr>
+        <td>{{ row.enrollment.user }}</td>
+        <td>{{ row.enrollment.course.title }}</td>
+        <td>
+          {% if row.enrollment.is_completed %}
+            <span class="status-pill completed">Completed</span>
+          {% elif row.online %}
+            <span class="status-pill online">Online</span>
+          {% else %}
+            <span class="status-pill offline">Offline</span>
+          {% endif %}
+        </td>
+        <td style="min-width:140px;">
+          <div class="progress" style="height:6px;"><div class="progress-bar" style="width:{{ row.enrollment.completion_pct }}%"></div></div>
+          <div class="tabular small text-muted mt-1">{{ row.enrollment.completion_pct }}%</div>
+        </td>
+        <td class="text-muted small">{{ row.enrollment.enrolled_at|date:"M d, Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-muted">No enrollments yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h5 mb-3">Recent activity</h2>
+<div class="ledger-list mono" style="font-size:0.85rem;">
+  {% for entry in recent_activity %}
+  <div class="row-item">
+    <span class="text-muted tabular">{{ entry.created_at|date:"H:i:s" }}</span>
+    <span style="color:var(--accent);">{{ entry.get_event_type_display }}</span>
+    <span class="flex-grow-1 text-truncate mx-2">{{ entry.user }}{% if entry.lesson %} — {{ entry.lesson }}{% endif %}</span>
+  </div>
+  {% empty %}
+  <p class="text-muted">No activity logged yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

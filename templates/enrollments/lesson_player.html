@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load enrollment_extras %}
+{% block title %}{{ lesson.title }} — {{ enrollment.course.title }}{% endblock %}
+{% block content %}
+{% csrf_token %}
+
+<div class="mb-3">
+  <div class="d-flex justify-content-between small text-muted mb-1">
+    <span>{{ enrollment.course.title }}</span>
+    <span class="tabular">{{ enrollment.completion_pct }}% complete</span>
+  </div>
+  <div class="progress" style="height:6px;"><div class="progress-bar" style="width:{{ enrollment.completion_pct }}%"></div></div>
+</div>
+
+<div class="row">
+  <div class="col-md-3 lesson-sidebar mb-4">
+    {% for section in sections %}
+      <div class="small fw-semibold text-muted mt-3 mb-1">{{ section.title }}</div>
+      <div class="list-group list-group-flush mb-2">
+        {% for l in section.lessons.all %}
+          {% with p=progress_map|dict_get:l.id %}
+          <a href="{% url 'enrollments:lesson_player' enrollment.id l.id %}"
+             class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if l.id == lesson.id %}active{% endif %}">
+            <span>{{ l.title }}</span>
+            {% if p.status == "completed" %}
+              <span class="mono small">✓</span>
+            {% elif p.status == "in_progress" %}
+              <span class="mono small tabular">{{ p.watched_pct|floatformat:0 }}%</span>
+            {% endif %}
+          </a>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="col-md-9">
+    <h1 class="h4 mb-3">{{ lesson.title }}</h1>
+
+    {% if lesson.content_type == "video" %}
+      {% if lesson.video_file %}
+        <video id="lesson-video" controls class="w-100 mb-3" style="max-height:480px; background:#000;" src="{{ lesson.video_file.url }}"></video>
+      {% else %}
+        <p class="text-muted">No video file uploaded for this lesson yet.</p>
+      {% endif %}
+
+    {% elif lesson.content_type == "document" %}
+      {% if lesson.document_file %}
+        <iframe src="{{ lesson.document_file.url }}" class="w-100 mb-3 border" style="height:600px;"></iframe>
+      {% else %}
+        <p class="text-muted">No document uploaded for this lesson yet.</p>
+      {% endif %}
+      <button id="mark-read-btn" class="btn btn-primary">Mark as read</button>
+
+    {% elif lesson.content_type == "text" %}
+      <div class="mb-3">{{ lesson.text_content|linebreaks }}</div>
+      <button id="mark-read-btn" class="btn btn-primary">Mark as read</button>
+
+    {% elif lesson.content_type == "quiz" %}
+      {% if quiz_result %}
+        <div class="alert {% if quiz_result.passed %}alert-success{% else %}alert-warning{% endif %}">
+          Last attempt: {{ quiz_result.score_pct }}% — {% if quiz_result.passed %}Passed{% else %}Not passed yet{% endif %}
+        </div>
+      {% endif %}
+      <form id="quiz-form">
+        {% for question in lesson.quiz.questions.all %}
+          <fieldset class="mb-3">
+            <legend class="h6">{{ question.text }}</legend>
+            {% for choice in question.choices.all %}
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="choice_{{ choice.id }}" value="{{ choice.id }}" required>
+                <label class="form-check-label" for="choice_{{ choice.id }}">{{ choice.text }}</label>
+              </div>
+            {% endfor %}
+          </fieldset>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Submit answers</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    function csrfToken() {
+      var el = document.querySelector('[name=csrfmiddlewaretoken]');
+      return el ? el.value : '';
+    }
+
+    var video = document.getElementById('lesson-video');
+    if (video) {
+      var lastSent = -1;
+      function sendHeartbeat() {
+        var position = Math.floor(video.currentTime);
+        if (position === lastSent) return;
+        lastSent = position;
+        fetch("{% url 'enrollments:heartbeat' lesson.id %}", {
+          method: 'POST',
+          headers: {'X-CSRFToken': csrfToken(), 'Content-Type': 'application/x-www-form-urlencoded'},
+          body: 'position_seconds=' + position
+        });
+      }
+      setInterval(function () { if (!video.paused && !video.ended) sendHeartbeat(); }, 15000);
+      video.addEventListener('pause', sendHeartbeat);
+      video.addEventListener('ended', sendHeartbeat);
+    }
+
+    var markReadBtn = document.getElementById('mark-read-btn');
+    if (markReadBtn) {
+      markReadBtn.addEventListener('click', function () {
+        fetch("{% url 'enrollments:mark_document_complete' lesson.id %}", {
+          method: 'POST',
+          headers: {'X-CSRFToken': csrfToken()}
+        }).then(function () { location.reload(); });
+      });
+    }
+
+    var quizForm = document.getElementById('quiz-form');
+    if (quizForm) {
+      quizForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        fetch("{% url 'enrollments:quiz_submit' lesson.id %}", {
+          method: 'POST',
+          headers: {'X-CSRFToken': csrfToken()},
+          body: new FormData(quizForm)
+        }).then(function () { location.reload(); });
+      });
+    }
+  });
+</script>
+{% endblock %}
