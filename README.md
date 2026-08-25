@@ -6,18 +6,42 @@ and auto-issued certificates on 100% completion. Multi-tenant: every course,
 enrollment, and dashboard view is scoped to an organization.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system design. This repo
-implements **Phase 1, 2, and most of Phase 3** as a single Django project — no
-Redis/S3 required to run it; Celery tasks default to synchronous "eager" mode
-and media is stored on local disk. That's a deliberate pilot-scale
-simplification, not a change of plan — the scale-up path (real broker, cloud
-storage/CDN) is still the one described in ARCHITECTURE.md.
+implements **all four Phase 3 items**, including SSO and payments, as a
+single Django project — no Redis/S3 required to run it; Celery tasks default
+to synchronous "eager" mode and media is stored on local disk. That's a
+deliberate pilot-scale simplification, not a change of plan — the scale-up
+path (real broker, cloud storage/CDN) is still the one described in
+ARCHITECTURE.md.
 
-**Not built:** SSO and payments/subscriptions (the other two Phase 3 items).
-Both need a real third-party account — an identity provider (Okta/Azure
-AD/Google Workspace) and a Stripe account — to implement and test against.
-Building that integration with placeholder credentials would produce code
-that looks done but is unverified, so it's left out rather than faked; ask if
-you want it scaffolded once you have credentials to test against.
+**Important caveat on SSO and payments:** both are built and tested up to
+the boundary of the real third-party service (an identity provider, Stripe)
+— the token exchange, signature verification, webhook handling, and user
+provisioning all have real tests using mocked IdP/Stripe HTTP responses. But
+neither has been exercised against an actual Okta/Azure AD/Google Workspace
+tenant or a real Stripe account, because this environment doesn't have
+credentials for either. Both fail gracefully with no credentials configured
+(SSO button stays hidden per org; paid-course checkout shows "payments
+aren't configured" instead of crashing) rather than pretending to work.
+Treat both as "should work, not yet proven against a live provider" until
+you've run a real round-trip with your own credentials.
+
+## Setting up real SSO or payments
+
+**SSO:** create an `SSOConnection` for an organization (via `/admin/`,
+superuser only — or an org's own staff, scoped to their org) with the OIDC
+endpoints, client ID, and client secret from your IdP's app registration
+(register the redirect URI as `<your-domain>/sso/callback/`). The "Log in
+with SSO" button appears automatically on that org's `/o/<slug>/` page once
+`is_enabled=True`. **The client secret is stored in plaintext** — put this
+behind field-level encryption or a secrets manager before using real
+credentials in anything beyond a demo.
+
+**Payments:** set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and
+`STRIPE_PUBLISHABLE_KEY` (see `.env.example`), set a `price_cents` > 0 on a
+Course (via `/admin/`), and register a webhook endpoint in your Stripe
+dashboard pointing at `<your-domain>/billing/webhook/` for the
+`checkout.session.completed` event. Run `stripe listen --forward-to
+localhost:8000/billing/webhook/` locally to test end to end.
 
 ## Setup
 
@@ -76,6 +100,8 @@ are always created as Students; instructor/admin accounts are granted via
 - `apps/discussions` — flat per-lesson Q&A (`Comment`), open to anyone enrolled in the course plus its instructor/admin
 - `apps/dashboard` — instructor/admin view: roster (filterable by cohort), completion rate, "online now", recent activity feed, CSV bulk-enrollment (`/dashboard/bulk-enroll/`, existing accounts only, never creates users), and `/dashboard/analytics/` — a real lesson drop-off funnel and a 14-day daily-active-learners chart, computed from `ActivityLog`/`LessonProgress`, all org-scoped
 - `apps/api` — JWT-authenticated REST API (`djangorestframework` + `simplejwt`) for a future mobile client: `POST /api/auth/token/`, `GET /api/courses/`, course detail, enroll, `GET /api/enrollments/mine/`, lesson heartbeat/complete/quiz-submit. Calls straight into `enrollments.services` — no duplicated business logic between the web app and the API
+- `apps/sso` — per-organization enterprise SSO over generic OpenID Connect (works with Okta, Azure AD/Entra ID, Google Workspace, Auth0, etc. without provider-specific code); `SSOConnection` holds one org's IdP config; `/sso/<org-slug>/start/` → IdP → `/sso/callback/` provisions/logs in the user
+- `apps/billing` — Stripe Checkout for paid courses (`Course.price_cents`); `Order` tracks each attempt; `/billing/webhook/` is the source of truth for fulfillment (never the checkout-success redirect, which isn't proof of payment on its own) and is idempotent against Stripe's at-least-once webhook delivery
 
 ## Email
 
@@ -92,9 +118,19 @@ Redis running locally. Set `CELERY_BROKER_URL` (e.g. to Redis) and run a
 worker (`celery -A config worker -l info`) to make this genuinely
 asynchronous in production.
 
+## Tests
+
+`python manage.py test` — currently covers the SSO and billing integrations
+(mocked IdP/Stripe boundary; see the caveat above). Nothing else in the app
+has automated tests yet.
+
 ## Not yet built (see ARCHITECTURE.md roadmap)
 
-SSO, payments/subscriptions (see the note at the top), cloud video
-storage/CDN, threaded discussion replies, per-org branded/subdomain URLs
-(registration is currently `/accounts/register/<org-slug>/` rather than a
-distinct subdomain per tenant).
+Cloud video storage/CDN, threaded discussion replies, per-org
+branded/subdomain URLs (registration is currently
+`/accounts/register/<org-slug>/` rather than a distinct subdomain per
+tenant), subscription/recurring billing (only one-time course purchase is
+implemented — recurring org-wide access would need Stripe Subscription
+objects and renewal/cancellation webhook handling on top of this), SAML
+(only OIDC is implemented for SSO — covers most modern enterprise IdPs but
+not a IdP that's SAML-only).

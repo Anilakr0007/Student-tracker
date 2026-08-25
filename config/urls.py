@@ -12,6 +12,8 @@ urlpatterns = [
     path("learn/", include("apps.enrollments.urls")),
     path("api/", include("apps.api.urls")),
     path("o/", include("apps.organizations.urls")),
+    path("sso/", include("apps.sso.urls")),
+    path("billing/", include("apps.billing.urls")),
     path("", include("apps.courses.urls")),
 ]
 

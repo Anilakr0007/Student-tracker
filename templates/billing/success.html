@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Payment received — Transcript{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h1 class="h4 mb-3 display-heading">Thanks — you're in.</h1>
+    {% if order %}
+      <p>Your payment for <strong>{{ order.course.title }}</strong> is being confirmed. Enrollment usually finishes within a few seconds of checkout.</p>
+    {% else %}
+      <p class="text-muted">We couldn't find that order yet — if you completed checkout, refresh My Courses in a moment.</p>
+    {% endif %}
+    <a href="{% url 'enrollments:my_courses' %}" class="btn btn-primary">Go to My Courses</a>
+  </div>
+</div>
+{% endblock %}

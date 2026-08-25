@@ -36,6 +36,8 @@ INSTALLED_APPS = [
     "apps.discussions",
     "apps.dashboard",
     "apps.api",
+    "apps.sso",
+    "apps.billing",
 ]
 
 MIDDLEWARE = [
@@ -114,7 +116,13 @@ ONLINE_WINDOW_MINUTES = 5
 # `send_reminders` nudges enrollments with no activity for this many days.
 REMINDER_INACTIVITY_DAYS = 5
 
-MESSAGE_TAGS = {}
+# Map Django's message levels to Bootstrap's alert-* classes (Bootstrap has
+# no "alert-error" — without this, error-level messages render unstyled).
+from django.contrib.messages import constants as message_constants  # noqa: E402
+
+MESSAGE_TAGS = {
+    message_constants.ERROR: "danger",
+}
 
 # --- Email ---
 # Pilot default: print emails to the console instead of sending them.
@@ -156,3 +164,11 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
+
+# --- Payments (Stripe) ---
+# Empty by default -> checkout on a paid course shows "payments aren't
+# configured yet" instead of crashing. Fill these in from your Stripe
+# dashboard (test mode to start) to actually accept payments.
+STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
+STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
+STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")

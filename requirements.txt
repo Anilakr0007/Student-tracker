@@ -6,3 +6,5 @@ djangorestframework>=3.15
 djangorestframework-simplejwt>=5.3
 celery>=5.4
 redis>=5.0
+requests>=2.31
+stripe>=10.0

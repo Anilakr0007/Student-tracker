@@ -23,6 +23,11 @@ class Course(models.Model):
         limit_choices_to={"role__in": ["instructor", "admin"]},
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    # 0 = free (the default — most of the app assumes free enrollment).
+    # Paid courses route through apps.billing's Stripe Checkout instead of
+    # the plain enroll() view.
+    price_cents = models.PositiveIntegerField(default=0)
+    currency = models.CharField(max_length=3, default="usd")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -30,6 +35,16 @@ class Course(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def is_paid(self):
+        return self.price_cents > 0
+
+    @property
+    def price_display(self):
+        if not self.is_paid:
+            return "Free"
+        return f"${self.price_cents / 100:,.2f} {self.currency.upper()}"
 
     def save(self, *args, **kwargs):
         if not self.slug:

@@ -3,7 +3,7 @@
 {% block content %}
 <p class="mono text-uppercase small" style="color:var(--accent); letter-spacing:.1em;">Course</p>
 <h1 class="display-heading">{{ course.title }}</h1>
-<p class="text-muted">by {{ course.instructor }}</p>
+<p class="text-muted">by {{ course.instructor }} &middot; <span class="tabular">{{ course.price_display }}</span></p>
 <p class="my-3">{{ course.description }}</p>
 
 {% if enrollment %}
@@ -16,10 +16,14 @@
   </div>
   <a href="{% url 'enrollments:my_courses' %}" class="btn btn-primary mb-4">Go to My Courses</a>
 {% elif user.is_authenticated %}
-  <form method="post" action="{% url 'enrollments:enroll' course.slug %}" class="mb-4">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-primary">Enroll</button>
-  </form>
+  {% if course.is_paid %}
+    <a href="{% url 'billing:checkout' course.slug %}" class="btn btn-primary mb-4">Buy for {{ course.price_display }}</a>
+  {% else %}
+    <form method="post" action="{% url 'enrollments:enroll' course.slug %}" class="mb-4">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Enroll</button>
+    </form>
+  {% endif %}
 {% else %}
   <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary mb-4">Log in to enroll</a>
 {% endif %}
