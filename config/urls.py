@@ -8,7 +8,10 @@ urlpatterns = [
     path("accounts/", include("apps.accounts.urls")),
     path("dashboard/", include("apps.dashboard.urls")),
     path("certificates/", include("apps.certificates.urls")),
+    path("discussions/", include("apps.discussions.urls")),
     path("learn/", include("apps.enrollments.urls")),
+    path("api/", include("apps.api.urls")),
+    path("o/", include("apps.organizations.urls")),
     path("", include("apps.courses.urls")),
 ]
 

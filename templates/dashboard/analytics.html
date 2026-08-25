@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Transcript{% endblock %}
+{% block content %}
+<p class="mono text-uppercase small" style="color:var(--accent); letter-spacing:.1em;">Dashboard</p>
+<div class="d-flex justify-content-between align-items-start flex-wrap mb-4 gap-2">
+  <h1 class="display-heading mb-0">Analytics</h1>
+  <a href="{% url 'dashboard:overview' %}" class="btn btn-outline-secondary btn-sm">Roster &amp; activity</a>
+</div>
+
+<h2 class="h5 mb-2">Daily active learners — last 14 days</h2>
+<p class="text-muted small mb-2">Distinct students with any logged activity that day, across all courses you manage.</p>
+<svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" width="100%" height="160" role="img" aria-label="Daily active learners over the last 14 days">
+  {% for y in chart.grid_y %}
+    <line x1="0" y1="{{ y }}" x2="{{ chart.width }}" y2="{{ y }}" stroke="var(--rule)" stroke-width="1"></line>
+  {% endfor %}
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="{{ chart.polyline }}"></polyline>
+  {% for p in chart.points %}
+    <circle cx="{{ p.x }}" cy="{{ p.y }}" r="{% if forloop.last %}4{% else %}2.5{% endif %}" fill="var(--accent)">
+      <title>{{ p.day|date:"M d" }}: {{ p.count }} active</title>
+    </circle>
+  {% endfor %}
+  {% if chart.last %}
+    <text x="{{ chart.last.x }}" y="{{ chart.last.y|add:'-10' }}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--accent)" class="tabular">{{ chart.last.count }}</text>
+  {% endif %}
+</svg>
+
+<hr class="my-4">
+
+<h2 class="h5 mb-2">Lesson drop-off</h2>
+{% if courses|length > 1 %}
+<form method="get" class="mb-3">
+  <select name="course" class="form-select form-select-sm" style="max-width:320px;" onchange="this.form.submit()">
+    {% for c in courses %}
+      <option value="{{ c.id }}" {% if selected_course.id == c.id %}selected{% endif %}>{{ c.title }}</option>
+    {% endfor %}
+  </select>
+</form>
+{% endif %}
+
+{% if funnel %}
+<div class="small text-muted mb-3">
+  <span class="d-inline-block" style="width:10px;height:10px;background:var(--bg-band);border-radius:2px;"></span> Reached
+  &nbsp;&nbsp;
+  <span class="d-inline-block" style="width:10px;height:10px;background:var(--accent);border-radius:2px;"></span> Completed
+</div>
+{% for stage in funnel %}
+  <div class="mb-3">
+    <div class="d-flex justify-content-between small mb-1">
+      <span>{{ stage.lesson.title }}</span>
+      <span class="tabular text-muted">{{ stage.completed_pct }}% completed of {{ stage.reached_pct }}% reached</span>
+    </div>
+    <div style="position:relative; height:14px; background:var(--bg); border-radius:3px; overflow:hidden;">
+      <div style="position:absolute; inset:0; width:{{ stage.reached_pct }}%; background:var(--bg-band); border-radius:3px;"></div>
+      <div style="position:absolute; inset:0; width:{{ stage.completed_pct }}%; background:var(--accent); border-radius:3px;"></div>
+    </div>
+  </div>
+{% endfor %}
+{% else %}
+<p class="text-muted">No lesson activity yet for this course.</p>
+{% endif %}
+{% endblock %}

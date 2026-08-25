@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Choose your organization — Transcript{% endblock %}
+{% block content %}
+<p class="mono text-uppercase small" style="color:var(--accent); letter-spacing:.1em;">Get started</p>
+<h1 class="display-heading mb-4">Choose your organization</h1>
+
+{% if organizations %}
+<div class="list-group" style="max-width:480px;">
+  {% for org in organizations %}
+    <a href="{% url 'organizations:org_home' org.slug %}" class="list-group-item list-group-item-action">{{ org.name }}</a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No organizations are set up yet. Create one from the <a href="/admin/">admin</a>.</p>
+{% endif %}
+{% endblock %}

@@ -2,7 +2,25 @@
 {% block title %}Dashboard — Transcript{% endblock %}
 {% block content %}
 <p class="mono text-uppercase small" style="color:var(--accent); letter-spacing:.1em;">Dashboard</p>
-<h1 class="display-heading mb-4">Activity &amp; completion</h1>
+<div class="d-flex justify-content-between align-items-start flex-wrap mb-4 gap-2">
+  <h1 class="display-heading mb-0">Activity &amp; completion</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'dashboard:analytics' %}" class="btn btn-outline-secondary btn-sm">Analytics</a>
+    <a href="{% url 'dashboard:bulk_enroll_picker' %}" class="btn btn-outline-secondary btn-sm">Bulk enroll students</a>
+  </div>
+</div>
+
+{% if cohorts %}
+<form method="get" class="mb-4 d-flex align-items-center gap-2">
+  <label class="small text-muted mb-0" for="cohort-select">Cohort</label>
+  <select id="cohort-select" name="cohort" class="form-select form-select-sm" style="max-width:220px;" onchange="this.form.submit()">
+    <option value="">All cohorts</option>
+    {% for c in cohorts %}
+      <option value="{{ c }}" {% if c == selected_cohort %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+</form>
+{% endif %}
 
 <div class="row g-3 mb-4">
   <div class="col-sm-4">
@@ -32,6 +50,7 @@
       <tr>
         <th>Student</th>
         <th>Course</th>
+        <th>Cohort</th>
         <th>Status</th>
         <th>Completion</th>
         <th>Enrolled</th>
@@ -42,6 +61,7 @@
       <tr>
         <td>{{ row.enrollment.user }}</td>
         <td>{{ row.enrollment.course.title }}</td>
+        <td class="text-muted small">{{ row.enrollment.cohort|default:"—" }}</td>
         <td>
           {% if row.enrollment.is_completed %}
             <span class="status-pill completed">Completed</span>
@@ -58,7 +78,7 @@
         <td class="text-muted small">{{ row.enrollment.enrolled_at|date:"M d, Y" }}</td>
       </tr>
       {% empty %}
-      <tr><td colspan="5" class="text-muted">No enrollments yet.</td></tr>
+      <tr><td colspan="6" class="text-muted">No enrollments yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

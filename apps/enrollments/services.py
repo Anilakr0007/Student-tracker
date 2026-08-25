@@ -101,9 +101,9 @@ def recompute_course_completion(enrollment):
     enrollment.save(update_fields=["completion_pct", "completed_at"])
 
     if just_completed:
-        from apps.certificates.services import issue_certificate
+        from apps.certificates.tasks import issue_certificate_task
 
-        issue_certificate(enrollment)
+        issue_certificate_task.delay(enrollment.id)
 
 
 def next_incomplete_lesson(enrollment):

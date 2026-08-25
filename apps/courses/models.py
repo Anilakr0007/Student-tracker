@@ -10,6 +10,9 @@ class Course(models.Model):
         PUBLISHED = "published", "Published"
         ARCHIVED = "archived", "Archived"
 
+    organization = models.ForeignKey(
+        "organizations.Organization", related_name="courses", on_delete=models.CASCADE
+    )
     title = models.CharField(max_length=200)
     slug = models.SlugField(unique=True, max_length=220, blank=True)
     description = models.TextField(blank=True)
@@ -30,7 +33,12 @@ class Course(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title)
+            base = slugify(self.title)
+            # Slugs are global (URLs aren't org-prefixed yet), so namespace
+            # by org to keep two tenants from colliding on "onboarding".
+            self.slug = f"{self.organization.slug}-{base}" if self.organization_id else base
+        if not self.instructor.organization_id == self.organization_id:
+            raise ValueError("Course instructor must belong to the same organization as the course.")
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):

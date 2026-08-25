@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from pathlib import Path
 
 try:
@@ -25,12 +26,16 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "apps.organizations",
     "apps.accounts",
     "apps.tracking",
     "apps.courses",
     "apps.enrollments",
     "apps.certificates",
+    "apps.discussions",
     "apps.dashboard",
+    "apps.api",
 ]
 
 MIDDLEWARE = [
@@ -106,5 +111,48 @@ COMPLETION_WATCH_THRESHOLD = 90
 # A student is considered "online now" on the dashboard if their last logged
 # activity is within this many minutes.
 ONLINE_WINDOW_MINUTES = 5
+# `send_reminders` nudges enrollments with no activity for this many days.
+REMINDER_INACTIVITY_DAYS = 5
 
 MESSAGE_TAGS = {}
+
+# --- Email ---
+# Pilot default: print emails to the console instead of sending them.
+# Set DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend and the
+# EMAIL_* vars below to send real mail.
+EMAIL_BACKEND = os.environ.get(
+    "DJANGO_EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True") == "True"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Transcript <notifications@transcript.example>")
+
+# --- Celery ---
+# No broker configured -> tasks run synchronously in-process ("eager" mode),
+# so certificate/email dispatch still exercises the real task code without
+# needing Redis for local dev or a small pilot. Set CELERY_BROKER_URL (e.g.
+# to a Redis instance) to make this genuinely asynchronous in production.
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "")
+CELERY_TASK_ALWAYS_EAGER = not CELERY_BROKER_URL
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "")
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_TIMEZONE = TIME_ZONE
+
+# --- DRF / JWT (mobile-ready API) ---
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+}

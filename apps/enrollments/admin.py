@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from apps.organizations.mixins import OrgScopedAdminMixin
+
 from .models import Enrollment, LessonProgress, QuizAttempt
 
 
@@ -11,14 +13,16 @@ class LessonProgressInline(admin.TabularInline):
 
 
 @admin.register(Enrollment)
-class EnrollmentAdmin(admin.ModelAdmin):
-    list_display = ("user", "course", "completion_pct", "enrolled_at", "completed_at")
-    list_filter = ("course", "completed_at")
+class EnrollmentAdmin(OrgScopedAdminMixin, admin.ModelAdmin):
+    org_lookup = "organization"
+    list_display = ("user", "course", "cohort", "completion_pct", "enrolled_at", "completed_at")
+    list_filter = ("course", "cohort", "completed_at")
     search_fields = ("user__username", "user__email", "course__title")
     inlines = [LessonProgressInline]
 
 
 @admin.register(QuizAttempt)
-class QuizAttemptAdmin(admin.ModelAdmin):
+class QuizAttemptAdmin(OrgScopedAdminMixin, admin.ModelAdmin):
+    org_lookup = "lesson_progress__enrollment__organization"
     list_display = ("lesson_progress", "score_pct", "passed", "submitted_at")
     list_filter = ("passed",)

@@ -10,6 +10,11 @@ class User(AbstractUser):
 
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
     email = models.EmailField(blank=True)
+    # Nullable only for platform-level superusers, who operate across every
+    # tenant. Every regular student/instructor/admin belongs to exactly one.
+    organization = models.ForeignKey(
+        "organizations.Organization", related_name="users", null=True, blank=True, on_delete=models.PROTECT
+    )
 
     @property
     def is_student(self):

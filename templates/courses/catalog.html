@@ -4,6 +4,23 @@
 <p class="mono text-uppercase small" style="color:var(--accent); letter-spacing:.1em;">Course catalog</p>
 <h1 class="display-heading mb-4">Published courses</h1>
 
+<form method="get" class="row g-2 mb-4">
+  <div class="col-sm-7">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search courses..." aria-label="Search courses">
+  </div>
+  <div class="col-sm-3">
+    <select name="instructor" class="form-select">
+      <option value="">All instructors</option>
+      {% for instructor in instructors %}
+        <option value="{{ instructor.id }}" {% if selected_instructor == instructor.id|stringformat:"s" %}selected{% endif %}>{{ instructor }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-2">
+    <button type="submit" class="btn btn-outline-secondary w-100">Filter</button>
+  </div>
+</form>
+
 {% if courses %}
 <div class="row g-4">
   {% for course in courses %}
@@ -25,6 +42,10 @@
   {% endfor %}
 </div>
 {% else %}
-<p class="text-muted">No courses published yet. Add one from the <a href="/admin/">admin</a>.</p>
+  {% if query or selected_instructor %}
+    <p class="text-muted">No courses match your search. <a href="{% url 'courses:catalog' %}">Clear filters</a>.</p>
+  {% else %}
+    <p class="text-muted">No courses published yet. Add one from the <a href="/admin/">admin</a>.</p>
+  {% endif %}
 {% endif %}
 {% endblock %}

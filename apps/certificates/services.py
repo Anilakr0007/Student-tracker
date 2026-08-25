@@ -5,6 +5,8 @@ from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfgen import canvas
 
+from apps.enrollments.emails import send_completion_email
+
 from .models import Certificate
 
 INK = HexColor("#1C231A")
@@ -56,4 +58,5 @@ def issue_certificate(enrollment):
     buffer.seek(0)
 
     certificate.pdf_file.save(f"certificate_{certificate.serial_number}.pdf", ContentFile(buffer.read()), save=True)
+    send_completion_email(enrollment)
     return certificate

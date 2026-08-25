@@ -5,18 +5,24 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.courses.models import Course, Lesson
+from apps.discussions.models import Comment
 from apps.tracking.models import ActivityLog
 
 from . import services
 from .models import Enrollment, LessonProgress
+from .tasks import send_enrollment_email_task
 
 
 @login_required
 def enroll(request, slug):
-    course = get_object_or_404(Course, slug=slug, status=Course.Status.PUBLISHED)
+    courses = Course.objects.filter(status=Course.Status.PUBLISHED)
+    if not request.user.is_superuser:
+        courses = courses.filter(organization=request.user.organization)
+    course = get_object_or_404(courses, slug=slug)
     enrollment, created = Enrollment.objects.get_or_create(user=request.user, course=course)
     if created:
         messages.success(request, f"You're enrolled in {course.title}.")
+        send_enrollment_email_task.delay(enrollment.id)
     return redirect("enrollments:my_courses")
 
 
@@ -47,13 +53,13 @@ def lesson_player(request, enrollment_id, lesson_id):
     progress_map = {p.lesson_id: p for p in LessonProgress.objects.filter(enrollment=enrollment)}
     sections = enrollment.course.sections.prefetch_related("lessons")
 
-    quiz_result = None
+    quiz_attempts = []
     if lesson.content_type == Lesson.ContentType.QUIZ:
-        attempt = progress_map.get(lesson.id)
-        latest_attempt = None
-        if attempt:
-            latest_attempt = attempt.quiz_attempts.first()
-        quiz_result = latest_attempt
+        progress = progress_map.get(lesson.id)
+        if progress:
+            quiz_attempts = list(progress.quiz_attempts.all())
+
+    comments = Comment.objects.filter(lesson=lesson).select_related("user")
 
     return render(
         request,
@@ -63,7 +69,9 @@ def lesson_player(request, enrollment_id, lesson_id):
             "lesson": lesson,
             "sections": sections,
             "progress_map": progress_map,
-            "quiz_result": quiz_result,
+            "quiz_attempts": quiz_attempts,
+            "quiz_result": quiz_attempts[0] if quiz_attempts else None,
+            "comments": comments,
         },
     )
 
